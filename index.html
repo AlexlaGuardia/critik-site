@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Critik — AI-Powered Code Security Scanner</title>
+  <meta name="description" content="Free, fast, offline code security scanner. Catch hardcoded secrets, SQL injection, missing auth, and more. AI-powered false positive detection. pip install critik.">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Critik — The critic your code needs">
+  <meta property="og:description" content="Free CLI security scanner with AI-powered analysis. 138 tests, MIT license, zero dependencies.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://critik.dev">
+  <meta property="og:image" content="https://critik.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Critik — The critic your code needs">
+  <meta name="twitter:description" content="Free, fast, offline code security scanner. AI-powered false positive detection.">
+  <meta name="twitter:image" content="https://critik.dev/og-image.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <!-- Theme -->
+  <meta name="theme-color" content="#0a0a0b">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #111113;
+      --card: #161619;
+      --border: #1e1e23;
+      --border2: #2a2a32;
+      --red: #ef4444;
+      --red-dim: #dc2626;
+      --red-glow: rgba(239,68,68,0.12);
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --cyan: #38bdf8;
+      --muted: #71717a;
+      --bright: #e4e4e7;
+      --white: #fafafa;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--bright);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--red); text-decoration: none; }
+    a:hover { color: var(--bright); }
+    code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ── Nav ─────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10,10,11,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 0;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { font-weight: 800; font-size: 1.2rem; color: var(--white); letter-spacing: -0.02em; }
+    .nav-brand span { color: var(--red); }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a { color: var(--muted); font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--bright); }
+    .nav-links .btn-sm {
+      background: var(--red); color: var(--white); padding: 0.4rem 1rem;
+      border-radius: 6px; font-weight: 600; font-size: 0.85rem;
+    }
+    .nav-links .btn-sm:hover { background: var(--red-dim); color: var(--white); }
+
+    /* ── Hero ────────────────────────── */
+    .hero {
+      padding: 6rem 0 4rem; text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, var(--red-glow) 0%, transparent 60%);
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1rem;
+    }
+    .hero h1 span { color: var(--red); }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 560px; margin: 0 auto 2rem; }
+    .install-pill {
+      display: inline-flex; align-items: center; gap: 0.75rem;
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 0.75rem 1.25rem; margin-bottom: 2rem;
+    }
+    .install-pill code { color: var(--green); font-size: 0.95rem; }
+    .install-pill button {
+      background: var(--border2); border: none; color: var(--muted);
+      padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem;
+    }
+    .install-pill button:hover { color: var(--bright); }
+    .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600;
+      font-size: 0.95rem; transition: all 0.2s; display: inline-block;
+    }
+    .btn-primary { background: var(--red); color: var(--white); }
+    .btn-primary:hover { background: var(--red-dim); color: var(--white); box-shadow: 0 0 24px var(--red-glow); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--bright); }
+    .btn-ghost:hover { border-color: var(--red); color: var(--red); }
+    .hero-stats {
+      display: flex; gap: 2rem; justify-content: center; margin-top: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .hero-stats .stat { color: var(--muted); font-size: 0.85rem; }
+    .hero-stats .stat strong { color: var(--bright); }
+
+    /* ── Terminal Demo ───────────────── */
+    .terminal-section { padding: 3rem 0 4rem; }
+    .terminal {
+      max-width: 680px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 12px; overflow: hidden;
+    }
+    .terminal-bar {
+      background: var(--card); padding: 0.5rem 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .terminal-dot.r { background: #ef4444; }
+    .terminal-dot.y { background: #f59e0b; }
+    .terminal-dot.g { background: #22c55e; }
+    .terminal-title { color: var(--muted); font-size: 0.75rem; margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+    .terminal-body {
+      padding: 1.25rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.8; overflow-x: auto;
+    }
+    .t-prompt { color: var(--green); }
+    .t-cmd { color: var(--bright); }
+    .t-dim { color: var(--muted); }
+    .t-red { color: var(--red); }
+    .t-amber { color: var(--amber); }
+    .t-green { color: var(--green); }
+    .t-cyan { color: var(--cyan); }
+
+    /* ── Sections ────────────────────── */
+    section { padding: 4rem 0; }
+    .section-label {
+      font-size: 0.7rem; font-family: 'JetBrains Mono', monospace;
+      color: var(--red); text-transform: uppercase; letter-spacing: 0.15em;
+      margin-bottom: 0.5rem;
+    }
+    section h2 {
+      font-size: 2rem; font-weight: 700; letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    section .subtitle { color: var(--muted); max-width: 520px; margin-bottom: 2.5rem; }
+
+    /* ── What it catches ─────────────── */
+    .catches-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .catch-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem;
+      border-left: 3px solid var(--red);
+      transition: border-color 0.2s;
+    }
+    .catch-card:hover { border-left-color: var(--amber); }
+    .catch-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .catch-card p { font-size: 0.85rem; color: var(--muted); }
+    .catch-card .count { color: var(--red); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+
+    /* ── How it works ────────────────── */
+    .steps { display: flex; flex-direction: column; gap: 1.5rem; max-width: 600px; }
+    .step {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem;
+    }
+    .step-num {
+      background: var(--red); color: var(--white); font-weight: 700;
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0;
+    }
+    .step-text h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .step-text p { font-size: 0.85rem; color: var(--muted); }
+    .step-text code { background: var(--card); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.8rem; color: var(--green); }
+
+    /* ── Comparison ──────────────────── */
+    .compare-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.85rem; overflow-x: auto; display: block;
+    }
+    .compare-table th {
+      text-align: left; padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border2);
+      color: var(--muted); font-weight: 500; white-space: nowrap;
+    }
+    .compare-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .compare-table tr:hover td { background: var(--surface); }
+    .compare-table .highlight { color: var(--green); font-weight: 600; }
+    .compare-table .dim { color: var(--muted); }
+
+    /* ── CTA ─────────────────────────── */
+    .final-cta {
+      text-align: center; padding: 5rem 0 4rem;
+      background: radial-gradient(ellipse at 50% 100%, var(--red-glow) 0%, transparent 60%);
+    }
+    .final-cta h2 { font-size: 2rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .final-cta p { color: var(--muted); margin-bottom: 2rem; }
+
+    /* ── Footer ──────────────────────── */
+    footer {
+      border-top: 1px solid var(--border); padding: 2rem 0;
+      text-align: center; color: var(--muted); font-size: 0.8rem;
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--bright); }
+
+    @media (max-width: 640px) {
+      .nav-links a:not(.btn-sm) { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .hero-stats { gap: 1rem; }
+      .catches-grid { grid-template-columns: 1fr; }
+      .compare-table { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="/" class="nav-brand">critik<span>.</span></a>
+      <div class="nav-links">
+        <a href="#catches">What it catches</a>
+        <a href="#how">How it works</a>
+        <a href="#compare">Compare</a>
+        <a href="https://github.com/AlexlaGuardia/Critik" class="btn-sm">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ──────────────────────────────────────── -->
+  <section class="hero">
+    <div class="container">
+      <h1>The <span>critic</span> your<br>code needs.</h1>
+      <p>Free, fast, offline code security scanner. AI-powered analysis catches what regex misses. Zero dependencies, MIT license.</p>
+
+      <div class="install-pill">
+        <code>pip install critik</code>
+        <button onclick="navigator.clipboard.writeText('pip install critik').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+      </div>
+
+      <div class="hero-ctas">
+        <a href="https://github.com/AlexlaGuardia/Critik" class="btn btn-primary">View on GitHub</a>
+        <a href="https://pypi.org/project/critik/" class="btn btn-ghost">PyPI</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><strong>11</strong> check types</div>
+        <div class="stat"><strong>138</strong> tests</div>
+        <div class="stat"><strong>0</strong> dependencies</div>
+        <div class="stat"><strong>MIT</strong> license</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TERMINAL DEMO ─────────────────────────────── -->
+  <div class="terminal-section">
+    <div class="container">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot r"></div>
+          <div class="terminal-dot y"></div>
+          <div class="terminal-dot g"></div>
+          <div class="terminal-title">~/my-project</div>
+        </div>
+        <div class="terminal-body">
+          <span class="t-prompt">$</span> <span class="t-cmd">critik scan .</span><br><br>
+          <span class="t-red">CRITICAL</span> <span class="t-dim">secrets</span> <span class="t-cmd">src/config.py:14</span><br>
+          <span class="t-dim">&nbsp;&nbsp;Hardcoded AWS secret key: AKIA...EXAMPLE</span><br><br>
+          <span class="t-red">HIGH</span> <span class="t-dim">injection</span> <span class="t-cmd">src/db.py:42</span><br>
+          <span class="t-dim">&nbsp;&nbsp;SQL injection via f-string in execute()</span><br><br>
+          <span class="t-amber">MEDIUM</span> <span class="t-dim">config</span> <span class="t-cmd">settings.py:8</span><br>
+          <span class="t-dim">&nbsp;&nbsp;DEBUG=True in production config</span><br><br>
+          <span class="t-dim">───────────────────────────────────────</span><br>
+          <span class="t-red">2 critical</span> &middot; <span class="t-amber">1 medium</span> &middot; <span class="t-cmd">3 findings in 0.4s</span><br><br>
+          <span class="t-prompt">$</span> <span class="t-cmd">critik scan . --ai</span><br><br>
+          <span class="t-cyan">AI reviewing 3 findings with Llama 3.3...</span><br>
+          <span class="t-red">CONFIRMED</span> <span class="t-dim">secrets:14</span> <span class="t-cmd">(confidence: 0.97)</span><br>
+          <span class="t-dim">&nbsp;&nbsp;"Real AWS key — rotate immediately and use env vars."</span><br>
+          <span class="t-green">FALSE POS</span> <span class="t-dim">injection:42</span> <span class="t-cmd">(confidence: 0.91)</span><br>
+          <span class="t-dim">&nbsp;&nbsp;"Parameterized query using SQLAlchemy ORM, not raw SQL."</span><br>
+          <span class="t-red">CONFIRMED</span> <span class="t-dim">config:8</span> <span class="t-cmd">(confidence: 0.85)</span><br>
+          <span class="t-dim">&nbsp;&nbsp;"DEBUG should be read from environment variable."</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── WHAT IT CATCHES ────────────────────────────── -->
+  <section id="catches">
+    <div class="container">
+      <p class="section-label">Detection</p>
+      <h2>What it catches</h2>
+      <p class="subtitle">11 check types across secrets, injection, auth, config, and framework-specific patterns.</p>
+
+      <div class="catches-grid">
+        <div class="catch-card">
+          <h3>Hardcoded Secrets</h3>
+          <p>AWS keys, API tokens, private keys, database URLs, encryption keys</p>
+          <span class="count">16 patterns</span>
+        </div>
+        <div class="catch-card">
+          <h3>SQL & Command Injection</h3>
+          <p>f-strings in execute(), eval/exec, os.system, subprocess with shell=True</p>
+          <span class="count">6 patterns</span>
+        </div>
+        <div class="catch-card">
+          <h3>Missing Authentication</h3>
+          <p>Unprotected FastAPI and Express routes without auth decorators or middleware</p>
+          <span class="count">2 checks</span>
+        </div>
+        <div class="catch-card">
+          <h3>Insecure Config</h3>
+          <p>DEBUG=True, CORS wildcards, insecure cookies, weak crypto algorithms</p>
+          <span class="count">6 patterns</span>
+        </div>
+        <div class="catch-card">
+          <h3>.env Exposure</h3>
+          <p>Real secrets in .env files, missing .gitignore entries for sensitive files</p>
+          <span class="count">3 checks</span>
+        </div>
+        <div class="catch-card">
+          <h3>Framework-Specific</h3>
+          <p>Supabase RLS, Firebase rules, Next.js server actions, NextAuth, Prisma, Stripe</p>
+          <span class="count">8 checks</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── HOW IT WORKS ───────────────────────────────── -->
+  <section id="how" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <p class="section-label">Setup</p>
+      <h2>Running in 30 seconds</h2>
+      <p class="subtitle">No accounts, no cloud, no config files. Install and scan.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <h3>Install</h3>
+            <p><code>pip install critik</code> &mdash; zero dependencies, Python 3.10+</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <h3>Scan</h3>
+            <p><code>critik scan .</code> &mdash; scans your project, shows findings with severity + location</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <h3>Fix</h3>
+            <p><code>critik scan . --format fix</code> &mdash; generates LLM-ready fix prompts for each finding</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">+</div>
+          <div class="step-text">
+            <h3>AI Review (optional)</h3>
+            <p><code>critik scan . --ai</code> &mdash; Groq/Llama 3.3 reviews each finding, filters false positives with explanations. Free Groq API key.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FEATURES ───────────────────────────────────── -->
+  <section>
+    <div class="container">
+      <p class="section-label">Features</p>
+      <h2>More than regex</h2>
+      <p class="subtitle">A real scanner with IDE integration, CI/CD support, and custom rules.</p>
+
+      <div class="catches-grid">
+        <div class="catch-card" style="border-left-color: var(--cyan);">
+          <h3>VS Code & Cursor Extension</h3>
+          <p>Inline diagnostics, hover cards, quick fix actions. Scans on save.</p>
+        </div>
+        <div class="catch-card" style="border-left-color: var(--cyan);">
+          <h3>GitHub Action</h3>
+          <p>SARIF output for GitHub Code Scanning. Auto-scan every push.</p>
+        </div>
+        <div class="catch-card" style="border-left-color: var(--cyan);">
+          <h3>Pre-commit Hook</h3>
+          <p><code>critik hook install</code> &mdash; block commits with critical findings.</p>
+        </div>
+        <div class="catch-card" style="border-left-color: var(--cyan);">
+          <h3>Custom YAML Rules</h3>
+          <p>Write your own rules in YAML. Share rule packs with your team.</p>
+        </div>
+        <div class="catch-card" style="border-left-color: var(--cyan);">
+          <h3>Watch Mode</h3>
+          <p><code>critik watch .</code> &mdash; continuous scanning as you code.</p>
+        </div>
+        <div class="catch-card" style="border-left-color: var(--cyan);">
+          <h3>Baseline Support</h3>
+          <p>Save current findings, only see new ones. No noise from known issues.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── COMPARISON ─────────────────────────────────── -->
+  <section id="compare" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <p class="section-label">Comparison</p>
+      <h2>How Critik stacks up</h2>
+      <p class="subtitle">Free doesn't mean weak.</p>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Critik</th>
+            <th>Snyk</th>
+            <th>Semgrep</th>
+            <th>Bandit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Price</td>
+            <td class="highlight">Free</td>
+            <td class="dim">$25-98/dev/mo</td>
+            <td class="dim">Free-$40/mo</td>
+            <td class="highlight">Free</td>
+          </tr>
+          <tr>
+            <td>Offline</td>
+            <td class="highlight">Yes</td>
+            <td class="dim">No</td>
+            <td class="highlight">Yes</td>
+            <td class="highlight">Yes</td>
+          </tr>
+          <tr>
+            <td>AI analysis</td>
+            <td class="highlight">Built-in</td>
+            <td class="dim">Add-on</td>
+            <td class="dim">No</td>
+            <td class="dim">No</td>
+          </tr>
+          <tr>
+            <td>Multi-language</td>
+            <td class="highlight">Python, JS/TS, configs</td>
+            <td class="highlight">20+ languages</td>
+            <td class="highlight">20+ languages</td>
+            <td class="dim">Python only</td>
+          </tr>
+          <tr>
+            <td>Framework checks</td>
+            <td class="highlight">6 frameworks</td>
+            <td class="dim">Generic</td>
+            <td class="dim">Community rules</td>
+            <td class="dim">None</td>
+          </tr>
+          <tr>
+            <td>Fix prompts</td>
+            <td class="highlight">Free</td>
+            <td class="dim">Paid</td>
+            <td class="dim">No</td>
+            <td class="dim">No</td>
+          </tr>
+          <tr>
+            <td>Custom rules</td>
+            <td class="highlight">YAML</td>
+            <td class="dim">Platform</td>
+            <td class="highlight">YAML</td>
+            <td class="dim">Python plugins</td>
+          </tr>
+          <tr>
+            <td>IDE extension</td>
+            <td class="highlight">VS Code / Cursor</td>
+            <td class="highlight">VS Code</td>
+            <td class="highlight">VS Code</td>
+            <td class="dim">No</td>
+          </tr>
+          <tr>
+            <td>Dependencies</td>
+            <td class="highlight">Zero</td>
+            <td class="dim">Node.js runtime</td>
+            <td class="dim">Python + OCaml</td>
+            <td class="highlight">Zero</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ─── FINAL CTA ──────────────────────────────────── -->
+  <section class="final-cta">
+    <div class="container">
+      <h2>Your code deserves a critic.</h2>
+      <p>Free, fast, offline. One command to find what you missed.</p>
+
+      <div class="install-pill" style="margin-bottom: 1.5rem;">
+        <code>pip install critik && critik scan .</code>
+        <button onclick="navigator.clipboard.writeText('pip install critik && critik scan .').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+      </div>
+
+      <div class="hero-ctas">
+        <a href="https://github.com/AlexlaGuardia/Critik" class="btn btn-primary">View on GitHub</a>
+        <a href="https://pypi.org/project/critik/" class="btn btn-ghost">PyPI</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>Critik is open source &middot; <a href="https://github.com/AlexlaGuardia/Critik">GitHub</a> &middot; <a href="https://pypi.org/project/critik/">PyPI</a> &middot; MIT License</p>
+    </div>
+  </footer>
+
+</body>
+</html>
